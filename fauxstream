@@ -261,7 +261,6 @@ GLOBAL="\
 "
 
 VIDEO_IN="\
--thread_queue_size 512 \
 -show_region 1 \
 ${video_device} \
 -f x11grab \
@@ -289,13 +288,11 @@ if [ $preset_vaapi -lt 1 ]; then
 fi
 
 MON_IN="\
--thread_queue_size 512 \
 -f sndio \
 -i snd/mon\
 "
 
 MIC_IN="\
--thread_queue_size 512 \
 -f sndio \
 -i ${mic_device}\
 "
@@ -318,14 +315,14 @@ AUDIOMERGE="\
 if [ $noaudio -lt 1 -a $mic -lt 1 ]; then
 	#only monitoring stream
 	RUN="ffmpeg $GLOBAL $MON_IN $AUDIO_CONV -f nut pipe:1 | \
-	ffmpeg $GLOBAL -thread_queue_size 512 -f nut -itsoffset $audiooffset -i pipe:0 \
+	ffmpeg $GLOBAL -f nut -itsoffset $audiooffset -i pipe:0 \
 		$VIDEO_IN $VIDEO_CONV -c:a copy -f ${container} ${rtmp_conf} \
 		\"$filename\""
 elif [ $noaudio -lt 1 ]; then
 	#mon + mic stream
 	RUN="ffmpeg $GLOBAL $MIC_IN $MON_IN -filter_complex \"${AUDIOMERGE}\" \
 		-map '[a]' $AUDIO_CONV -f nut pipe:1 | \
-	ffmpeg $GLOBAL -thread_queue_size 512 -drop_changed 1 -f nut -itsoffset $audiooffset -i pipe:0 \
+	ffmpeg $GLOBAL -drop_changed 1 -f nut -itsoffset $audiooffset -i pipe:0 \
 		$VIDEO_IN $VIDEO_CONV -c:a copy -f ${container} ${rtmp_conf} \
 		\"$filename\""
 else
